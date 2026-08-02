@@ -1,21 +1,23 @@
 "use client";
 import {createContext,useCallback,useContext,useEffect,useMemo,useState} from "react";
 import type {ExecutiveSnapshot,HealthSnapshot,LiveDataState,LiveNotification,OperationsSnapshot} from "@/lib/live-data";
+import {assetVaultService} from "@/lib/asset-vault";
+import {operationalNotificationService} from "@/lib/operational-notifications";
 
 const initialHealth:HealthSnapshot={status:"checking",responseTimeMs:null,lastChecked:null,service:"sc-unlimited-command"};
 const LiveDataContext=createContext<LiveDataState|null>(null);
 
-function notificationsFrom(operations:OperationsSnapshot|null,health:HealthSnapshot):LiveNotification[]{
+function notificationsFrom(operations:OperationsSnapshot|null):LiveNotification[]{
   if(!operations)return[];
   const now=operations.capturedAt;
   const active=operations.workOrders.filter(order=>order.status==="Active");
   const notices:LiveNotification[]=[
-    {id:"health",title:health.status==="healthy"?"Health Verified":"Health Alert",detail:health.status==="healthy"?`API responded in ${health.responseTimeMs} ms`:"API is not responding",timestamp:health.lastChecked??now,tone:health.status==="healthy"?"healthy":"offline"},
     {id:"repo",title:operations.repository.workingTree==="Clean"?"Repository Clean":"Repository Modified",detail:`${operations.repository.modifiedFiles} modified, ${operations.repository.untrackedFiles} untracked`,timestamp:now,tone:operations.repository.workingTree==="Clean"?"healthy":"warning"},
     {id:"build",title:operations.qa.build==="passed"?"Build Successful":"Build Requires Validation",detail:`Build status: ${operations.qa.build}`,timestamp:operations.qa.timestamp,tone:operations.qa.build==="passed"?"healthy":"warning"},
     {id:"orders",title:`${active.length} Active Work Order${active.length===1?"":"s"}`,detail:active.map(order=>`${order.id} ${order.title}`).join(", ")||"Queue clear",timestamp:now,tone:active.length?"warning":"healthy"},
   ];
-  return notices.sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+  const missing=assetVaultService.readiness(assetVaultService.load()).flatMap(item=>item.missing.map(label=>({id:"asset:"+item.company+":"+label,title:label,detail:item.company+" Ãƒâ€šÃ‚Â· Artwork Pending CEO Import",timestamp:now,tone:"warning" as const})));
+  return [...missing,...notices].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
 }
 
 export default function LiveDataBus({children}:{children:React.ReactNode}){
@@ -23,6 +25,8 @@ export default function LiveDataBus({children}:{children:React.ReactNode}){
   const[health,setHealth]=useState<HealthSnapshot>(initialHealth);
   const[loading,setLoading]=useState(true);
   const[error,setError]=useState<string|null>(null);
+  const[assetRevision,setAssetRevision]=useState(0);
+  const[workflowNotifications,setWorkflowNotifications]=useState(()=>operationalNotificationService.all());
   const refresh=useCallback(async()=>{
     const started=performance.now();
     try{
@@ -39,6 +43,9 @@ export default function LiveDataBus({children}:{children:React.ReactNode}){
       setError(cause instanceof Error?cause.message:"Live data refresh failed");
     }finally{setLoading(false)}
   },[]);
+  useEffect(()=>{const update=()=>setWorkflowNotifications(operationalNotificationService.all());window.addEventListener("sc:operational-notification",update);return()=>window.removeEventListener("sc:operational-notification",update)},[]);
+  useEffect(()=>{assetVaultService.logMissingBrands(assetVaultService.load())},[]);
+  useEffect(()=>{const update=()=>setAssetRevision(value=>value+1);window.addEventListener("sc:asset-vault-updated",update);return()=>window.removeEventListener("sc:asset-vault-updated",update)},[]);
   useEffect(()=>{const initial=window.setTimeout(()=>void refresh(),0);const timer=window.setInterval(()=>void refresh(),10000);return()=>{window.clearTimeout(initial);window.clearInterval(timer)}},[refresh]);
   const executive=useMemo<ExecutiveSnapshot>(()=>{
     const active=operations?.workOrders.filter(order=>order.status==="Active").length??0;
@@ -47,7 +54,7 @@ export default function LiveDataBus({children}:{children:React.ReactNode}){
     const sprintHealth=health.status==="offline"?"Offline":buildSuccess?"Healthy":"Warning";
     return{sprintHealth,buildSuccess,repositoryHealth,activeWorkOrders:active};
   },[operations,health.status]);
-  const notifications=useMemo(()=>notificationsFrom(operations,health),[operations,health]);
+  const notifications=useMemo(()=>{void assetRevision;return [...workflowNotifications,...notificationsFrom(operations)].sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp))},[operations,assetRevision,workflowNotifications]);
   const value=useMemo<LiveDataState>(()=>({operations,health,devServer:{running:health.status==="healthy",port:3000,url:"http://localhost:3000"},executive,notifications,loading,error,refresh}),[operations,health,executive,notifications,loading,error,refresh]);
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;
 }

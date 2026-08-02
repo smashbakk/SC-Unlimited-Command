@@ -38,3 +38,7 @@ html { scroll-behavior: smooth; }
 .executive-workspace-slide { animation: executive-workspace-slide 360ms cubic-bezier(.2,.8,.2,1); }
 @keyframes executive-workspace-slide { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .executive-workspace-slide { animation: none; } }
+
+.notification-bell-pulse { animation: notification-bell-pulse 700ms cubic-bezier(.2,.8,.2,1); }
+@keyframes notification-bell-pulse { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .notification-bell-pulse { animation: none; } }

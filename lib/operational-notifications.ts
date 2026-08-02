@@ -1,0 +1,5 @@
+import type {LiveNotification} from "./live-data";
+export type OperationalNotification=LiveNotification&{target?:"asset-vault"|"advisor"|"work-order"|"repository";relatedId?:string};
+const key="sc-command:operational-notifications:v1";
+export class OperationalNotificationService{all():OperationalNotification[]{if(typeof window==="undefined")return[];try{return JSON.parse(localStorage.getItem(key)??"[]")}catch{return[]}}create(input:Omit<OperationalNotification,"id"|"timestamp"> & {id?:string;timestamp?:string}){const item:OperationalNotification={id:input.id??crypto.randomUUID(),timestamp:input.timestamp??new Date().toISOString(),title:input.title,detail:input.detail,tone:input.tone,target:input.target,relatedId:input.relatedId};if(typeof window!=="undefined"){localStorage.setItem(key,JSON.stringify([item,...this.all().filter(existing=>existing.id!==item.id)].slice(0,100)));window.dispatchEvent(new CustomEvent("sc:operational-notification",{detail:item}))}return item}}
+export const operationalNotificationService=new OperationalNotificationService();

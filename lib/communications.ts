@@ -8,6 +8,9 @@ export type CommunicationAgent={
   status:"ready"|"active"|"waiting";
   availability:CommunicationAvailability;
   currentTask:string;
+  currentProject:string;
+  lastActivity:string;
+  relatedWorkOrder:string;
   endpoint?:string;
 };
 export type CommunicationMessage={
@@ -56,12 +59,12 @@ export class ExecutiveCommunicationService{
 }
 
 export const communicationAgents:CommunicationAgent[]=[
-  {id:"cto",name:"CTO",title:"Chief Technology Officer",route:"chatgpt",status:"waiting",availability:"Connection pending",currentTask:"Architecture oversight and technical direction"},
-  {id:"codex",name:"Codex",title:"Senior Systems Engineer",route:"codex",status:"active",availability:"On assignment",currentTask:"Sprint 6.8 engineering execution"},
-  {id:"qa",name:"QA",title:"Quality Assurance",route:"qa",status:"ready",availability:"Monitoring",currentTask:"Lint, build, and runtime validation"},
-  {id:"devops",name:"DevOps",title:"Infrastructure Operations",route:"devops",status:"ready",availability:"Monitoring",currentTask:"Local runtime and deployment readiness"},
-  {id:"executive-advisor",name:"Executive Advisor",title:"Executive Intelligence",route:"chatgpt",status:"waiting",availability:"Connection pending",currentTask:"Strategic synthesis and CEO support"},
-  {id:"human-staff",name:"Future Human Staff",title:"Human Operator Channel",route:"human",status:"waiting",availability:"Connection pending",currentTask:"Awaiting operator provisioning"},
+  {id:"ceo",name:"CEO",title:"Chief Executive Officer",route:"human",status:"active",availability:"Available",currentTask:"Executive direction and approvals",currentProject:"SC Unlimited Command",lastActivity:"Active now",relatedWorkOrder:"#036"},
+  {id:"cto",name:"CTO",title:"Chief Technology Officer",route:"chatgpt",status:"waiting",availability:"Connection pending",currentTask:"Architecture oversight",currentProject:"SC Unlimited Command",lastActivity:"Waiting for live connection",relatedWorkOrder:"#036"},
+  {id:"executive-advisor",name:"Executive Advisor",title:"Executive Intelligence",route:"chatgpt",status:"ready",availability:"Available",currentTask:"Level One context and conversation preparation",currentProject:"SC Unlimited Command",lastActivity:"Ready for connection",relatedWorkOrder:"#036"},
+  {id:"codex",name:"Codex",title:"Senior Systems Engineer",route:"codex",status:"active",availability:"On assignment",currentTask:"Sprint 7.1.1 stabilization",currentProject:"SC Unlimited Command",lastActivity:"Active now",relatedWorkOrder:"#036"},
+  {id:"qa",name:"QA",title:"Quality Assurance",route:"qa",status:"ready",availability:"Monitoring",currentTask:"Validation",currentProject:"SC Unlimited Command",lastActivity:"Monitoring",relatedWorkOrder:"#036"},
+  {id:"devops",name:"DevOps",title:"Infrastructure Operations",route:"devops",status:"ready",availability:"Monitoring",currentTask:"Runtime readiness",currentProject:"SC Unlimited Command",lastActivity:"Monitoring",relatedWorkOrder:"#036"},
+  {id:"human-staff",name:"Future Human Staff",title:"Human Operator Channel",route:"human",status:"waiting",availability:"Connection pending",currentTask:"Awaiting provisioning",currentProject:"Unassigned",lastActivity:"Waiting for live connection",relatedWorkOrder:"Unassigned"},
 ];
-
 export const executiveCommunicationService=new ExecutiveCommunicationService(communicationAgents);

@@ -18,7 +18,7 @@ const workspaceNav=[
   {id:"master-development-log" as WorkspaceId,label:"Master Development Log",description:"Institutional memory"},
 ];
 
-export default function ExecutiveOffice(){
+export default function ExecutiveOffice({initialWorkspace}:{initialWorkspace?:WorkspaceId}){
   const{operations}=useLiveData();
   const[knowledgeDocuments,setKnowledgeDocuments]=useState<KnowledgeDocument[]>([]);
   const[knowledgeRevision,setKnowledgeRevision]=useState(0);
@@ -35,13 +35,16 @@ export default function ExecutiveOffice(){
   const[saved,setSaved]=useState<string|null>(null);
 
   useEffect(()=>{const hydrate=window.setTimeout(()=>{
-    const restored=loadExecutiveOfficeState();
-    const restoredAssets=assetVaultService.load();
+    const stored=loadExecutiveOfficeState();
+    const restored=initialWorkspace?{...stored,selected:initialWorkspace}:stored;
+    const restoredAssets=assetVaultService.logMissingBrands(assetVaultService.load());
     setState(restored);setStrategyDraft(restored.strategy);setJournalDraft(restored.journal);setAssets(restoredAssets);
     executiveKnowledgeBase.indexExecutiveOffice(restored,restoredAssets);
     executiveKnowledgeBase.createSprintDraft({sprint:"6.9",workOrder:"#032",date:new Date().toISOString().slice(0,10),componentsCreated:["Executive Knowledge Base","Master Development Log","Executive Search"],componentsUpdated:["Executive Office","Executive persistence"],validationResults:["Draft - validation runs at sprint completion"],gitStatus:"Feature branch - uncommitted working tree",checkpoint:"Awaiting CEO Review"});
+    executiveKnowledgeBase.createSprintDraft({sprint:"7.1",workOrder:"#035",date:new Date().toISOString().slice(0,10),componentsCreated:["Asset Thumbnail Engine"],componentsUpdated:["Asset Vault","Corporate Portfolio","Notification Center"],validationResults:["Draft - validation runs at sprint completion"],gitStatus:"Feature branch - uncommitted working tree",checkpoint:"Awaiting CEO Review"});
+    executiveKnowledgeBase.createSprintDraft({sprint:"007",workOrder:"#034",date:new Date().toISOString().slice(0,10),componentsCreated:["Executive Workspace Context","Executive Action Bar","Operational Workspace","PortfolioImage"],componentsUpdated:["Executive Router","Executive HUD","Project Command Centers","Repository Workspace","Notification Workspace","Agent Workspace","Corporate Portfolio","Asset Vault master references"],validationResults:["Draft - validation runs at sprint completion"],gitStatus:"Feature branch - uncommitted working tree",checkpoint:"Awaiting CEO Review"});
     setKnowledgeDocuments(executiveKnowledgeBase.all());setKnowledgeRevision(value=>value+1);
-  },0);return()=>window.clearTimeout(hydrate)},[]);
+  },0);return()=>window.clearTimeout(hydrate)},[initialWorkspace]);
   useEffect(()=>{if(!operations)return;const timer=window.setTimeout(()=>{executiveKnowledgeBase.indexOperations(operations);setKnowledgeDocuments(executiveKnowledgeBase.all());setKnowledgeRevision(value=>value+1)},0);return()=>window.clearTimeout(timer)},[operations]);
 
   const refreshKnowledge=()=>{setKnowledgeDocuments(executiveKnowledgeBase.all());setKnowledgeRevision(value=>value+1)};

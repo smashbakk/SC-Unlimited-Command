@@ -1,18 +1,17 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useLiveData} from "./LiveDataBus";
+import NotificationCenter from "./NotificationCenter";
 
 export default function Header(){
+  const{operations,health}=useLiveData();
   const[now,setNow]=useState<Date|null>(null);
   useEffect(()=>{const update=()=>setNow(new Date());const first=window.setTimeout(update,0);const timer=window.setInterval(update,1000);return()=>{window.clearTimeout(first);window.clearInterval(timer)}},[]);
   const time=now?new Intl.DateTimeFormat("en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now):"--:--:--";
-  const date=now?new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(now):"Loading date";
-  return <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-white/[.06] bg-[#090a0c]/90 px-4 py-2 backdrop-blur-2xl sm:px-8 lg:px-10">
-    <div className="flex min-w-0 items-center gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#C9A227]/30 bg-[#C9A227]/10 text-xs font-black text-[#d9b83e] lg:hidden">SC</span><div className="min-w-0"><p className="truncate text-sm font-semibold tracking-wide text-zinc-100">Executive Operations Center</p><p className="hidden text-[11px] text-zinc-600 sm:block">SC Unlimited - Unified command workspace</p></div></div>
-    <aside className="ml-auto flex shrink-0 items-center gap-3 rounded-xl border border-white/[.07] bg-black/20 px-3 py-2 shadow-lg shadow-black/20" aria-label="Executive HUD">
-      <div className="text-right"><time className="font-mono text-sm font-semibold tracking-[.08em] text-white">{time}</time><p className="max-w-28 truncate text-[8px] text-zinc-600 sm:max-w-48 sm:text-[9px]">{date}</p></div>
-      <div className="h-7 w-px bg-white/[.08]"/>
-      <div className="block"><p className="text-[7px] sm:text-[8px] uppercase tracking-[.16em] text-zinc-700">CEO</p><p className="text-[10px] font-medium text-zinc-300">Tyshawn Hankerson</p></div>
-      <span className="flex items-center gap-2 rounded-full border border-[#22D3EE]/20 bg-[#22D3EE]/[.07] px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[.08em] text-[#22D3EE]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22D3EE]"/>Operational</span>
-    </aside>
-  </header>;
+  const date=now?new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}).format(now):"Loading date";
+  const repo=operations?.repository;
+  const qa=operations?.qa;
+  const items=[["Sprint","007"],["Milestone","M3"],["Branch",repo?.branch??"Waiting"],["Repository",repo?.workingTree??"Waiting"],["Build",qa?.build??"Waiting"],["Tests",qa?.health??"Waiting"],["API",health.status],["Last Commit",repo?.lastCommit??"Waiting for live connection"]];
+  const healthy=health.status==="healthy";
+  return <header className="sticky top-0 z-30 border-b border-white/[.06] bg-[#090a0c]/95 px-4 py-2 backdrop-blur-2xl sm:px-8"><div className="flex items-center gap-3"><div className="relative flex shrink-0 items-center gap-3"><NotificationCenter/><div className="min-w-0"><p className="text-xs font-semibold text-white">Executive HUD</p><p className="text-[8px] uppercase tracking-[.14em] text-[#C9A227]">CEO Tyshawn Hankerson</p><div className="mt-1 flex items-center gap-2 text-[7px] uppercase tracking-[.12em]"><span className={healthy?"text-emerald-400":"text-amber-300"}>Health {healthy?"Verified":health.status}</span><span className="text-zinc-700">/</span><span className="flex items-center gap-1.5 text-[#22D3EE]"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22D3EE]"/>Command Online</span></div></div></div><div className="hidden h-8 w-px bg-white/[.08] sm:block"/><div className="shrink-0 text-right"><time className="font-mono text-sm font-semibold text-white">{time}</time><p className="text-[8px] text-zinc-600">{date}</p></div><div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">{items.map(([label,value])=><div key={label} className="min-w-24 rounded-lg border border-white/[.06] bg-black/20 px-2.5 py-1.5"><p className="text-[7px] uppercase tracking-[.12em] text-zinc-700">{label}</p><p className="mt-1 truncate text-[9px] text-zinc-300">{value}</p></div>)}</div><span className="hidden shrink-0 items-center gap-2 rounded-full border border-[#22D3EE]/20 px-2.5 py-1.5 text-[8px] uppercase text-[#22D3EE] xl:flex"><i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22D3EE]"/>Operational</span></div></header>;
 }
