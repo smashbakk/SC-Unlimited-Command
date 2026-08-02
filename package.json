@@ -1,12 +1,13 @@
 {
   "name": "sccommand-temp",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/executive-knowledge-base.test.mjs tests/executive-office-isolation.test.mjs tests/operational-intelligence.test.mjs tests/digital-asset-management.test.mjs tests/executive-integration-stabilization.test.mjs tests/sc-intelligence-core.test.mjs tests/executive-intake.test.mjs tests/executive-workflow-refinement.test.mjs tests/executive-workspace-completion.test.mjs tests/executive-notification-center.test.mjs"
   },
   "dependencies": {
     "next": "16.2.12",

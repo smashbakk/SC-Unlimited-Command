@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=path=>readFile(new URL("../"+path,import.meta.url),"utf8");
+const context=await read("components/dashboard/ExecutiveWorkspaceContext.tsx");
+const actionBar=await read("components/dashboard/ExecutiveActionBar.tsx");
+const hud=await read("components/dashboard/Header.tsx");
+const projects=await read("components/dashboard/ProjectGrid.tsx");
+const operationalWorkspace=await read("components/dashboard/OperationalWorkspace.tsx");
+const portfolioImage=await read("components/dashboard/PortfolioImage.tsx");
+const portfolio=await read("components/dashboard/CorporatePortfolio.tsx");
+const assets=await read("lib/asset-vault.ts");
+
+test("Executive Workspace routing supports every operational workspace",()=>{for(const type of ["repository","project","notification","work-order","agent","ceo-office"])assert.match(context,new RegExp('type:"'+type+'"'))});
+test("Executive Action Bar exposes all required commands",()=>{for(const label of ["New Work Order","New Strategy","New Journal Entry","New Task","New Meeting","Executive Search","Quick Jump"])assert.match(actionBar,new RegExp(label))});
+test("Executive HUD consumes live operational fields",()=>{for(const label of ["Sprint","Milestone","Branch","Repository","Build","Tests","API","Last Commit","Tyshawn Hankerson"])assert.match(hud,new RegExp(label));assert.match(hud,/useLiveData/)});
+test("Project Command Centers cover six companies and seven operational sections",()=>{for(const company of ["FairOnes Live","S.C. Media","QuantumOS","ISO Unlimited","Safe N Clean","Build By Pressure"])assert.match(projects,new RegExp(company.replace(/[.*+?^$\{\}()|[\]\\]/g,"\\$&")));for(const tab of ["Overview","Work Orders","Communications","Assets","Repository","Status","Recent Activity"])assert.match(operationalWorkspace,new RegExp('"'+tab+'"'))});
+test("work orders open inside the workspace engine with full operational fields",()=>{assert.match(operationalWorkspace,/type:"work-order"/);for(const field of ["Priority","Owner","Status","Timeline","Attachments","Related Assets","Related Projects","CEO Notes"])assert.match(operationalWorkspace,new RegExp(field))});
+test("PortfolioImage handles loading, aspect-preserving rendering, and artwork pending fallback",()=>{assert.match(portfolioImage,/aria-busy/);assert.match(portfolioImage,/bg-contain/);assert.match(portfolioImage,/Artwork Pending CEO Import/);assert.match(portfolioImage,/sc:asset-vault-updated/)});
+test("Corporate Portfolio references Asset Vault master IDs without scattered image paths",()=>{for(const id of ["brand:fairones-live","brand:s-c-media","brand:build-by-pressure","brand:safe-n-clean"])assert.match(portfolio,new RegExp(id));assert.doesNotMatch(portfolio,/logoSrc|public\//);assert.match(assets,/getById/);assert.match(assets,/sc:asset-vault-updated/)});
+test("portfolio rotation remains within the required operating interval",()=>{assert.match(portfolio,/setInterval/);assert.match(portfolio,/9000/)});

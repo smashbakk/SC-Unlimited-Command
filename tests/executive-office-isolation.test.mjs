@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const page=await readFile(new URL("../app/dashboard/page.tsx",import.meta.url),"utf8");
+const router=await readFile(new URL("../components/dashboard/ExecutiveEnvironmentRouter.tsx",import.meta.url),"utf8");
+const context=await readFile(new URL("../components/dashboard/ExecutiveWorkspaceContext.tsx",import.meta.url),"utf8");
+test("dashboard page never renders ExecutiveOffice directly",()=>{assert.doesNotMatch(page,/<ExecutiveOffice/);assert.match(page,/ExecutiveEnvironmentRouter/);assert.match(page,/ExecutiveWorkspaceProvider/)});
+test("workspace engine conditionally mounts CEO Office",()=>{assert.match(router,/active\.type==="ceo-office"/);assert.match(router,/<ExecutiveOffice initialWorkspace=/);assert.match(context,/open\(\{type:"ceo-office"\}\)/)});
+test("dashboard control clears the active workspace and unmounts Office",()=>{assert.match(context,/const dashboard=\(\)=>\{setActive\(null\)/);assert.match(router,/onClick=\{dashboard\}/)});
+test("dashboard landing branch excludes CEO Office-only components",()=>{const dashboardReturn=router.slice(router.indexOf('return <main data-environment="dashboard"'));assert.doesNotMatch(dashboardReturn,/<ExecutiveOffice|<ExecutiveSearch|<MasterDevelopmentLog|<AssetVault/);assert.match(dashboardReturn,/ExecutiveOverview/);assert.match(dashboardReturn,/RepositoryStatus/);assert.match(dashboardReturn,/ProjectGrid/);assert.doesNotMatch(dashboardReturn,/NotificationCenter/);assert.match(dashboardReturn,/<Header\/>/);assert.match(dashboardReturn,/ActivityTimeline/);assert.match(dashboardReturn,/SystemMonitor/);assert.match(dashboardReturn,/AgentConsole/)});

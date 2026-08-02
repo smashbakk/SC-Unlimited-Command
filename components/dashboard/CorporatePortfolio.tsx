@@ -1,0 +1,27 @@
+"use client";
+import {useEffect,useState} from "react";
+import PortfolioImage from "./PortfolioImage";
+import {assetVaultService} from "@/lib/asset-vault";
+import {useLiveData} from "./LiveDataBus";
+
+type Tone="gold"|"silver"|"cyan";
+type Company={id:string;name:string;mark:string;tagline:string;category:string;mission:string;products:string[];assetId?:string;tone:Tone};
+const companies:Company[]=[
+  {id:"sc-unlimited",name:"SC Unlimited",mark:"SC",tagline:"Executive Holdings",category:"Holding Company",mission:"Build, govern, and scale a portfolio of category-defining companies.",products:["SC Command","Executive Operating System"],assetId:"brand:sc-unlimited",tone:"gold"},
+  {id:"fairones-live",name:"FairOnes Live",mark:"FO",tagline:"Where Things Get Settled",category:"Live Media Platform",mission:"Create a live destination where audiences engage, decide, and settle the conversation.",products:["Live programming","Audience participation"],assetId:"brand:fairones-live",tone:"cyan"},
+  {id:"quantumos",name:"QuantumOS",mark:"Q",tagline:"Decision Intelligence Platform",category:"Enterprise Intelligence",mission:"Transform complex operating signals into clear, timely executive decisions.",products:["Decision intelligence","Operational modeling"],assetId:"brand:quantumos",tone:"silver"},
+  {id:"sc-media",name:"S.C. Media",mark:"SCM",tagline:"Stories With Executive Impact",category:"Media & Communications",mission:"Produce and distribute premium media across the SC Unlimited portfolio.",products:["Executive media","Brand communications"],assetId:"brand:s-c-media",tone:"silver"},
+  {id:"build-by-pressure",name:"Build By Pressure",mark:"BP",tagline:"Podcast Network",category:"Original Content",mission:"Turn pressure, discipline, and lived experience into content that moves people.",products:["Podcast network","Original programming"],assetId:"brand:build-by-pressure",tone:"gold"},
+  {id:"safe-n-clean",name:"Safe N Clean",mark:"SNC",tagline:"Safe & Reliable Cleaning",category:"Professional Services",mission:"Deliver dependable cleaning services through disciplined, accountable operations.",products:["Commercial cleaning","Service assurance"],assetId:"brand:safe-n-clean",tone:"cyan"},
+  {id:"iso-unlimited",name:"ISO Unlimited",mark:"ISO",tagline:"Sports Intelligence Platform",category:"Sports Technology",mission:"Convert sports data and context into actionable competitive intelligence.",products:["Sports intelligence","Performance insights"],assetId:"brand:iso-unlimited",tone:"gold"},
+];
+
+export default function CorporatePortfolio({expanded,onProjectSelect}:{expanded:boolean;onProjectSelect:(projectId:string)=>void}){
+  const[index,setIndex]=useState(0);
+  const{operations}=useLiveData();
+  useEffect(()=>{const timer=window.setInterval(()=>setIndex(current=>(current+1)%companies.length),9000);return()=>window.clearInterval(timer)},[]);
+  const company=companies[index];
+  const asset=company.assetId?assetVaultService.getById(company.assetId):null;
+  return <div className="flex min-h-[325px] flex-col pt-4"><div key={company.id} className="animate-[fadeIn_.45s_ease-out] rounded-2xl border border-white/[.06] bg-black/20 p-4"><PortfolioImage masterAssetId={company.assetId} name={company.name} mark={company.mark} tone={company.tone}/><div className="mt-4 flex items-start justify-between gap-4"><div><p className="text-lg font-semibold text-white">{company.name}</p><p className="mt-1 text-xs text-[#C9A227]">{company.tagline}</p><p className="mt-1 text-[9px] text-zinc-600">{company.category}</p></div><button onClick={()=>onProjectSelect(company.id)} className="rounded-lg border border-white/[.08] px-3 py-2 text-[9px] text-[#22D3EE] hover:border-[#22D3EE]/25">Open Command Center</button></div>{expanded&&<div className="mt-5 grid gap-3 border-t border-white/[.06] pt-5 md:grid-cols-2 xl:grid-cols-4"><Info title="Company overview" text={company.tagline}/><Info title="Mission" text={company.mission}/><Info title="Products" text={company.products.join(", ")}/><Info title="Current Work Orders" text={company.id==="sc-unlimited"?(operations?.workOrders.map(order=>order.id).join(", ")??"Waiting for live connection"):"Waiting for live connection"}/><Info title="Recent Activity" text="Waiting for live connection"/><Info title="Repository Status" text={company.id==="sc-unlimited"?(operations?.repository.workingTree??"Waiting for live connection"):"Waiting for live connection"}/><Info title="Asset Information" text={asset?"Master "+asset.id+" - v"+asset.currentVersion:"Artwork Pending CEO Import"}/><Info title="CEO Experience" text="Command Center available"/></div>}</div><div className="mt-auto grid grid-cols-7 gap-1.5 pt-4">{companies.map((item,itemIndex)=><button key={item.id} type="button" onClick={()=>{setIndex(itemIndex);onProjectSelect(item.id)}} aria-label={"Show "+item.name} aria-pressed={itemIndex===index} className={"min-w-0 rounded-lg border p-1 transition hover:-translate-y-0.5 active:scale-95 "+(itemIndex===index?"border-[#C9A227]/35 bg-[#C9A227]/[.05]":"border-white/[.05] bg-white/[.015] opacity-55 hover:opacity-100")}><PortfolioImage masterAssetId={item.assetId} name={item.name} mark={item.mark} tone={item.tone} compact/></button>)}</div></div>;
+}
+function Info({title,text}:{title:string;text:string}){return <section className="rounded-xl border border-white/[.05] p-3"><p className="text-[8px] uppercase tracking-[.16em] text-zinc-700">{title}</p><p className="mt-2 text-[10px] leading-5 text-zinc-400">{text}</p></section>}
