@@ -1,0 +1,9 @@
+export type WorkOrder={id:string;title:string;priority:"Critical"|"High"|"Normal";status:"Active"|"Complete";agent:string};
+export type QaReport={lint:"passed"|"failed"|"pending";build:"passed"|"failed"|"pending";health:"passed"|"failed"|"pending";timestamp:string};
+export type RepositorySnapshot={branch:string;lastCommit:string;lastCommitAt:string;modifiedFiles:number;untrackedFiles:number;workingTree:"Clean"|"Modified"};
+export type OperationsSnapshot={repository:RepositorySnapshot;workOrders:WorkOrder[];qa:QaReport;capturedAt:string};
+export type HealthSnapshot={status:"healthy"|"offline"|"checking";responseTimeMs:number|null;lastChecked:string|null;service:string};
+export type DevServerSnapshot={running:boolean;port:number;url:string};
+export type ExecutiveSnapshot={sprintHealth:"Healthy"|"Warning"|"Offline";buildSuccess:boolean;repositoryHealth:"Healthy"|"Attention";activeWorkOrders:number};
+export type LiveNotification={id:string;title:string;detail:string;timestamp:string;tone:"healthy"|"warning"|"offline"};
+export type LiveDataState={operations:OperationsSnapshot|null;health:HealthSnapshot;devServer:DevServerSnapshot;executive:ExecutiveSnapshot;notifications:LiveNotification[];loading:boolean;error:string|null;refresh:()=>Promise<void>};

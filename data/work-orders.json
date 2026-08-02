@@ -1,0 +1,5 @@
+[
+  {"id":"#030","title":"Turn the Panels On","priority":"Critical","status":"Active","agent":"Senior Systems Engineer (Codex)"},
+  {"id":"#029","title":"Living Executive Operating System","priority":"High","status":"Complete","agent":"Senior Systems Engineer (Codex)"},
+  {"id":"#028","title":"Executive Operating System","priority":"Normal","status":"Complete","agent":"Director of Build Management"}
+]

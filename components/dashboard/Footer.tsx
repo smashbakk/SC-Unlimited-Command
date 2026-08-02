@@ -1,0 +1,1 @@
+export default function Footer(){return <footer className="flex flex-col gap-2 border-t border-white/[.06] px-5 py-6 text-[10px] uppercase tracking-[.14em] text-zinc-700 sm:flex-row sm:justify-between sm:px-8 lg:px-10"><p>SC Unlimited Command - Live Data Bus</p><p>Sprint 006 - Work Order #030</p></footer>}
