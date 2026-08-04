@@ -8,6 +8,7 @@ import ExecutiveAdvisorWorkspace from "./ExecutiveAdvisorWorkspace";
 import ExecutiveInbox from "./ExecutiveInbox";
 import {GovernanceWorkspace,ReportsWorkspace} from "./ExecutiveAdministrationWorkspaces";
 import ProjectGrid from "./ProjectGrid";
+import OperationsNetworkWorkspace from "./OperationsNetworkWorkspace";
 
 type OperationalTarget=Exclude<WorkspaceTarget,{type:"ceo-office"}>;
 const companies:Record<string,{name:string;overview:string;category:string;assetId?:string}>={
@@ -27,7 +28,7 @@ export default function OperationalWorkspace({target}:{target:OperationalTarget}
   const[notes,setNotes]=useState("");
   const[draft,setDraft]=useState({title:"",priority:"High",owner:"Senior Systems Engineer (Codex)",description:"",project:"SC Unlimited Command"});
   const documents=executiveKnowledgeBase.all();
-  const title=target.type==="projects"?"Projects Workspace":target.type==="reports"?"Reports Workspace":target.type==="governance"?"Governance Workspace":target.type==="intake"?"Executive Inbox":target.type==="advisor"?"Executive Advisor Workspace":target.type==="repository"?"Repository Workspace":target.type==="project"?(companies[target.projectId]?.name??"Project")+" Command Center":target.type==="notification"?"Notification Workspace":target.type==="system"?"System Workspace":target.type==="activity"?"Activity Workspace":target.type==="work-order"?"Work Order Workspace":"Agent Workspace";
+  const title=target.type==="operations-network"?"Enterprise Operations Network":target.type==="projects"?"Projects Workspace":target.type==="reports"?"Reports Workspace":target.type==="governance"?"Governance Workspace":target.type==="intake"?"Executive Inbox":target.type==="advisor"?"Executive Advisor Workspace":target.type==="repository"?"Repository Workspace":target.type==="project"?(companies[target.projectId]?.name??"Project")+" Command Center":target.type==="notification"?"Notification Workspace":target.type==="system"?"System Workspace":target.type==="activity"?"Activity Workspace":target.type==="work-order"?"Work Order Workspace":"Agent Workspace";
   const relatedQuery=target.type==="project"?companies[target.projectId]?.name:target.type==="work-order"?target.workOrderId:target.type==="agent"?target.agentName:target.type;
   const related=useMemo(()=>relatedQuery?documents.filter(document=>[document.title,document.content,document.metadata.relatedProject,document.metadata.tags.join(" ")].join(" ").toLowerCase().includes(relatedQuery.toLowerCase())):[],[documents,relatedQuery]);
 
@@ -40,6 +41,7 @@ export default function OperationalWorkspace({target}:{target:OperationalTarget}
 
   return <section className="mx-auto max-w-[1600px] px-5 py-6 sm:px-8 lg:px-10"><header className="flex items-start justify-between gap-4 border-b border-white/[.07] pb-5"><div className="flex items-start gap-3"><button type="button" onClick={returnToPrevious} disabled={!canReturn} aria-label="Return to previous workspace" className="rounded-lg border border-white/[.08] px-3 py-2 text-[9px] text-zinc-500 transition hover:border-[#C9A227]/30 disabled:opacity-30">Return</button><div><p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#C9A227]">Executive Workspace Engine</p><h1 className="mt-2 text-2xl font-semibold">{title}</h1><p className="mt-2 text-xs text-zinc-600">Work remains inside SC Command. Live sources are used where available.</p></div></div><button type="button" onClick={dashboard} className="rounded-xl border border-white/[.1] px-4 py-2.5 text-xs text-zinc-400 transition hover:border-[#C9A227]/30 hover:text-[#e0c45d]">Dashboard</button></header>
     <div className="mt-6">
+      {target.type==="operations-network"&&<OperationsNetworkWorkspace/>}
       {target.type==="projects"&&<ProjectGrid/>}
       {target.type==="reports"&&<ReportsWorkspace/>}
       {target.type==="governance"&&<GovernanceWorkspace/>}
